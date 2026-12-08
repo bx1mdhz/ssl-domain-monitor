@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ domain.domain }} — SSL &amp; Domain Expiry Monitor</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+  <h1>{{ domain.domain }} <small>{{ domain.label }}</small></h1>
+  <p><a href="{{ url_for('index') }}">← Back to dashboard</a> ·
+     <a href="{{ url_for('report', domain_id=domain.id) }}">Download Markdown report</a></p>
+
+  <section class="card">
+    <h2>Check history</h2>
+    <table>
+      <tr><th>When</th><th>DNS</th><th>SSL expiry</th><th>SSL days</th><th>SSL status</th><th>Issuer</th><th>Domain expiry</th><th>Domain days</th><th>Alerts</th></tr>
+      {% for c in checks %}
+      <tr>
+        <td>{{ c.checked_at }}</td>
+        <td>{% if c.dns_ok %}<span class="pass">OK</span>{% else %}<span class="fail">FAIL</span>{% endif %}</td>
+        <td>{{ c.ssl_expiry[:10] if c.ssl_expiry else '—' }}</td>
+        <td>{{ c.ssl_days_left if c.ssl_days_left is not none else 'n/a' }}</td>
+        <td>{{ c.ssl_status }}</td>
+        <td><small>{{ c.ssl_issuer or '—' }}</small></td>
+        <td>{{ c.domain_expiry[:10] if c.domain_expiry else '—' }}</td>
+        <td>{{ c.domain_days_left if c.domain_days_left is not none else 'n/a' }}</td>
+        <td><small>{{ c.alerts or '—' }}</small></td>
+      </tr>
+      {% endfor %}
+    </table>
+  </section>
+
+  <footer class="signature"><img src="{{ url_for('static', filename='signature.svg') }}" alt="Signature — KADIM Mohamed"><p>BY: KADIM Mohamed</p></footer>
+</main>
+</body>
+</html>
